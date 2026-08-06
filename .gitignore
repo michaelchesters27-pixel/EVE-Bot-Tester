@@ -1,0 +1,29 @@
+# Phase 0 generated run artifacts
+proof-runs/
+*.ex5
+*.htm
+*.html
+*.log
+
+# Local MT5 portable data and tester state
+MQL5/
+Tester/
+bases/
+config/
+logs/
+profiles/
+reports/
+*.dat
+*.set
+
+# Local/private settings and credentials
+*.local.ini
+*.secrets.*
+.env
+.env.*
+
+# Windows and editor files
+Thumbs.db
+Desktop.ini
+.vs/
+.vscode/
