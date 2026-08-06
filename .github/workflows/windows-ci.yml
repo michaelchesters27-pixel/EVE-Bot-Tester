@@ -1,0 +1,30 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main, work]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore EVE.BotTester.sln
+      - name: Build
+        run: dotnet build EVE.BotTester.sln --configuration Release --no-restore
+      - name: Test
+        run: dotnet test EVE.BotTester.sln --configuration Release --no-build --logger "trx;LogFileName=tests.trx"
+      - name: Publish self-contained Windows application
+        run: dotnet publish src/EVE.BotTester.Desktop/EVE.BotTester.Desktop.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/EVE-Bot-Tester-win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EVE-Bot-Tester-win-x64
+          path: artifacts/EVE-Bot-Tester-win-x64

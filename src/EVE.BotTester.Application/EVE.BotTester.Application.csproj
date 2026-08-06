@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="..\EVE.BotTester.Domain\EVE.BotTester.Domain.csproj" /></ItemGroup>
+</Project>

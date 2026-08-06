@@ -1,0 +1,42 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EVE.BotTester.Domain", "src\EVE.BotTester.Domain\EVE.BotTester.Domain.csproj", "{6044BC28-E1CF-4F90-A020-05FA53AA19A7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EVE.BotTester.Application", "src\EVE.BotTester.Application\EVE.BotTester.Application.csproj", "{15F87592-CEFE-4AE7-B6AB-41FAB1F9E946}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EVE.BotTester.Infrastructure", "src\EVE.BotTester.Infrastructure\EVE.BotTester.Infrastructure.csproj", "{50C377BC-F102-4484-9B2A-568C67A2BD86}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EVE.BotTester.Desktop", "src\EVE.BotTester.Desktop\EVE.BotTester.Desktop.csproj", "{9DB945E1-DCCB-43D5-897C-07B7C484611A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EVE.BotTester.Tests", "tests\EVE.BotTester.Tests\EVE.BotTester.Tests.csproj", "{A9368023-1B55-428B-9439-933C651792DD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6044BC28-E1CF-4F90-A020-05FA53AA19A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6044BC28-E1CF-4F90-A020-05FA53AA19A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6044BC28-E1CF-4F90-A020-05FA53AA19A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6044BC28-E1CF-4F90-A020-05FA53AA19A7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{15F87592-CEFE-4AE7-B6AB-41FAB1F9E946}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{15F87592-CEFE-4AE7-B6AB-41FAB1F9E946}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{15F87592-CEFE-4AE7-B6AB-41FAB1F9E946}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{15F87592-CEFE-4AE7-B6AB-41FAB1F9E946}.Release|Any CPU.Build.0 = Release|Any CPU
+		{50C377BC-F102-4484-9B2A-568C67A2BD86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{50C377BC-F102-4484-9B2A-568C67A2BD86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{50C377BC-F102-4484-9B2A-568C67A2BD86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{50C377BC-F102-4484-9B2A-568C67A2BD86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9DB945E1-DCCB-43D5-897C-07B7C484611A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9DB945E1-DCCB-43D5-897C-07B7C484611A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9DB945E1-DCCB-43D5-897C-07B7C484611A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9DB945E1-DCCB-43D5-897C-07B7C484611A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A9368023-1B55-428B-9439-933C651792DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A9368023-1B55-428B-9439-933C651792DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A9368023-1B55-428B-9439-933C651792DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A9368023-1B55-428B-9439-933C651792DD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

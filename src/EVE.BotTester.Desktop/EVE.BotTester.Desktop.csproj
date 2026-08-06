@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EVE.BotTester.Domain\EVE.BotTester.Domain.csproj" />
+    <ProjectReference Include="..\EVE.BotTester.Application\EVE.BotTester.Application.csproj" />
+    <ProjectReference Include="..\EVE.BotTester.Infrastructure\EVE.BotTester.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
