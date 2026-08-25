@@ -5,7 +5,7 @@
 //| 0.75 ATR TP, maximum one filled sell trade per trading day.      |
 //+------------------------------------------------------------------+
 #property copyright "EVE"
-#property version   "1.00"
+#property version   "1.01"
 #property strict
 #property description "XAU/USD M5 fresh swing-high retest SELL LIMIT research EA"
 
@@ -30,7 +30,7 @@ input int    InpMaximumHoldMinutes         = 120;
 input int    InpMaximumFilledTradesPerDay  = 1;
 
 input group "DAY AND EXECUTION"
-input int    InpDayResetHourServer         = 0;      // broker-server hour used as daily reset
+input int    InpDayResetHourServer         = 0;      // 0..23 broker-server hour used as daily reset
 input bool   InpBlockIfForeignPosition     = true;
 input bool   InpShowChartStatus            = true;
 input bool   InpVerboseLogging             = true;
@@ -339,8 +339,8 @@ void AddCandidateFromPivotShift(const int pivot_shift,const bool rebuild)
 
    SwingCandidate c;
    c.pivot_time=pivot_time;
-   // Two bars to the right have closed; the candidate is known from the next bar open.
-   c.confirm_time=iTime(_Symbol,PERIOD_M5,pivot_shift-2);
+   // Two bars to the right have closed; candidate becomes knowable at the next bar open.
+   c.confirm_time=iTime(_Symbol,PERIOD_M5,pivot_shift-3);
    c.level=level;
    c.atr=atr;
    c.min_price_seen=MathMin(iLow(_Symbol,PERIOD_M5,pivot_shift-1),iLow(_Symbol,PERIOD_M5,pivot_shift-2));
@@ -449,56 +449,55 @@ void UpdateCandidatesFromTick()
 
    for(int i=0;i<candidate_count;i++)
      {
-      SwingCandidate &c=candidates[i];
-      if(c.invalid) continue;
+      if(candidates[i].invalid) continue;
 
-      if((now-c.pivot_time)>(InpMaximumSwingAgeHours*3600))
+      if((now-candidates[i].pivot_time)>(InpMaximumSwingAgeHours*3600))
         {
-         c.invalid=true;
+         candidates[i].invalid=true;
          continue;
         }
 
-      c.min_price_seen=MathMin(c.min_price_seen,bid);
-      double departure=(c.level-c.min_price_seen)/c.atr;
-      bool this_is_pending=(pending_ticket>0 && MathAbs(pending_price-c.level)<=TickSize()*1.5);
+      candidates[i].min_price_seen=MathMin(candidates[i].min_price_seen,bid);
+      double departure=(candidates[i].level-candidates[i].min_price_seen)/candidates[i].atr;
+      bool this_is_pending=(pending_ticket>0 && MathAbs(pending_price-candidates[i].level)<=TickSize()*1.5);
 
-      if(!c.armed)
+      if(!candidates[i].armed)
         {
          // If price returns to the swing before 0.75 ATR departure, the first retest is consumed.
-         if(bid>=c.level-epsilon)
+         if(bid>=candidates[i].level-epsilon)
            {
-            c.invalid=true;
+            candidates[i].invalid=true;
             continue;
            }
          if(departure>InpMaximumDepartureATR)
            {
-            c.invalid=true;
+            candidates[i].invalid=true;
             continue;
            }
          if(departure>=InpMinimumDepartureATR)
            {
-            c.armed=true;
+            candidates[i].armed=true;
             Log(StringFormat("ARMED swing=%.*f departure=%.2f ATR",
-                             (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),c.level,departure));
+                             (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),candidates[i].level,departure));
            }
         }
       else
         {
          if(departure>InpMaximumDepartureATR)
            {
-            c.invalid=true;
+            candidates[i].invalid=true;
             if(this_is_pending)
                DeleteOurPendingOrders();
             Log(StringFormat("CANCELLED swing=%.*f: departure exceeded %.2f ATR",
-                             (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),c.level,InpMaximumDepartureATR));
+                             (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),candidates[i].level,InpMaximumDepartureATR));
             continue;
            }
 
          // If the level has already been touched without our pending order being there,
          // we refuse to chase: the first-retest opportunity is gone.
-         if(!this_is_pending && bid>=c.level-epsilon)
+         if(!this_is_pending && bid>=candidates[i].level-epsilon)
            {
-            c.invalid=true;
+            candidates[i].invalid=true;
             continue;
            }
         }
@@ -515,16 +514,15 @@ int BestArmedCandidateIndex()
    double ask=tick.ask;
    double min_gap=(double)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL)*_Point;
    int best=-1;
-   double best_level=DBL_MAX;
+   double best_level=1.0e100;
 
    for(int i=0;i<candidate_count;i++)
      {
-      SwingCandidate &c=candidates[i];
-      if(c.invalid || !c.armed) continue;
-      if(c.level<=ask+min_gap) continue;
-      if(c.level<best_level)
+      if(candidates[i].invalid || !candidates[i].armed) continue;
+      if(candidates[i].level<=ask+min_gap) continue;
+      if(candidates[i].level<best_level)
         {
-         best_level=c.level;
+         best_level=candidates[i].level;
          best=i;
         }
      }
@@ -575,10 +573,9 @@ void EnsureCorrectPendingOrder()
       return;
      }
 
-   SwingCandidate &c=candidates[best];
-   double entry=NormalizePriceToTick(c.level);
-   double sl=NormalizePriceToTick(entry+(InpStopATR*c.atr));
-   double tp=NormalizePriceToTick(entry-(InpTargetATR*c.atr));
+   double entry=NormalizePriceToTick(candidates[best].level);
+   double sl=NormalizePriceToTick(entry+(InpStopATR*candidates[best].atr));
+   double tp=NormalizePriceToTick(entry-(InpTargetATR*candidates[best].atr));
 
    if(have_existing && PriceMatches(existing_price,entry))
       return;
@@ -617,7 +614,7 @@ void EnsureCorrectPendingOrder()
    Log(StringFormat("SELL LIMIT placed: entry=%.*f SL=%.*f TP=%.*f lots=%.2f ATR=%.3f",
                     (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),entry,
                     (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),sl,
-                    (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),tp,volume,c.atr));
+                    (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS),tp,volume,candidates[best].atr));
   }
 
 //+------------------------------------------------------------------+
@@ -692,7 +689,8 @@ int OnInit()
      }
 
    if(InpMinimumDepartureATR<=0.0 || InpMaximumDepartureATR<=InpMinimumDepartureATR ||
-      InpStopATR<=0.0 || InpTargetATR<=0.0 || InpMaximumFilledTradesPerDay<1)
+      InpStopATR<=0.0 || InpTargetATR<=0.0 || InpMaximumFilledTradesPerDay<1 ||
+      InpDayResetHourServer<0 || InpDayResetHourServer>23)
       return INIT_PARAMETERS_INCORRECT;
 
    trade.SetExpertMagicNumber(InpMagicNumber);
